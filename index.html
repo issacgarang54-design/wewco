@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wew Co. — Send Money Home. Instantly.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #00e5cc;
+    --teal-dim: #00b8a3;
+    --blue: #0099ff;
+    --blue-deep: #003cff;
+    --navy: #030d1f;
+    --navy-mid: #071428;
+    --navy-light: #0b1f3a;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(0,229,204,0.15);
+    --text: #e8f4ff;
+    --text-dim: rgba(232,244,255,0.5);
+    --glow: 0 0 40px rgba(0,229,204,0.25);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--teal);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,229,204,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.25s, height 0.25s;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(3,13,31,0.6);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,229,204,0.08);
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+  .logo img {
+    display: block;
+    width: auto;
+    height: 44px;
+  }
+  footer .logo img {
+    height: 34px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+  .nav-links a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-cta {
+    padding: 10px 24px;
+    border: 1px solid var(--teal);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    color: var(--teal);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .nav-cta:hover { background: var(--teal); color: var(--navy); box-shadow: 0 0 24px rgba(0,229,204,0.4); }
+
+  /* SECTIONS GENERAL */
+  section { position: relative; }
+
+  /* ═══════════════ HERO ═══════════════ */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 120px 60px 60px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(0,153,255,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 70%, rgba(0,229,204,0.08) 0%, transparent 60%),
+                var(--navy);
+  }
+
+  /* GRID OVERLAY */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,204,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,204,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    max-width: 1200px;
+    width: 100%;
+  }
+
+  .hero-text { max-width: 540px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border: 1px solid rgba(0,229,204,0.3);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 28px;
+    background: rgba(0,229,204,0.06);
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(1.5); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    line-height: 1.65;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.45s ease both;
+  }
+
+  .btn-primary {
+    padding: 16px 36px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    border: none;
+    border-radius: 100px;
+    color: var(--navy);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 30px rgba(0,229,204,0.3), 0 4px 20px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,229,204,0.5), 0 8px 30px rgba(0,0,0,0.4); }
+  .btn-primary:hover::after { opacity: 1; }
+
+  .btn-ghost {
+    padding: 16px 36px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); background: rgba(0,229,204,0.05); }
+
+  /* PHONE 3D */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 600px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .phone-wrapper {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: floatPhone 6s ease-in-out infinite;
+    transform: rotateY(-12deg) rotateX(4deg);
+  }
+  @keyframes floatPhone {
+    0%,100% { transform: rotateY(-12deg) rotateX(4deg) translateY(0); }
+    50% { transform: rotateY(-8deg) rotateX(6deg) translateY(-20px); }
+  }
+
+  .phone {
+    width: 220px;
+    height: 440px;
+    background: linear-gradient(160deg, #0a1a30 0%, #040f1e 100%);
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    padding: 20px 14px;
+    position: relative;
+    box-shadow:
+      0 60px 100px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(0,229,204,0.1),
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 0 60px rgba(0,153,255,0.2);
+    overflow: hidden;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 24px;
+    background: #000;
+    border-radius: 0 0 14px 14px;
+    z-index: 10;
+  }
+
+  /* Phone screen content */
+  .phone-screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 20px;
+  }
+  .phone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.5);
+    padding: 0 4px;
+  }
+  .phone-balance {
+    background: linear-gradient(135deg, rgba(0,229,204,0.12), rgba(0,153,255,0.08));
+    border: 1px solid rgba(0,229,204,0.2);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: center;
+  }
+  .balance-label { font-size: 0.55rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; }
+  .balance-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 4px 0;
+    background: linear-gradient(135deg, #fff, var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .balance-sub { font-size: 0.5rem; color: var(--teal); }
+
+  .phone-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .phone-action {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 0.5rem;
+    color: rgba(255,255,255,0.7);
+  }
+  .phone-action-icon { font-size: 1rem; margin-bottom: 4px; }
+
+  .phone-tx-list { flex: 1; }
+  .phone-tx-label { font-size: 0.52rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; padding: 0 2px; }
+  .phone-tx {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    margin-bottom: 6px;
+    animation: txSlide 3s ease infinite;
+  }
+  .phone-tx:nth-child(2) { animation-delay: 1s; }
+  .phone-tx:nth-child(3) { animation-delay: 2s; }
+  @keyframes txSlide {
+    0%,80%,100% { opacity:1; transform:translateX(0); }
+    90% { opacity:0.3; transform:translateX(-4px); }
+  }
+  .tx-avatar {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    font-size: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--navy);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tx-info { flex: 1; }
+  .tx-name { font-size: 0.5rem; color: rgba(255,255,255,0.8); }
+  .tx-time { font-size: 0.43rem; color: rgba(255,255,255,0.35); }
+  .tx-amount { font-size: 0.55rem; font-weight: 700; color: var(--teal); font-family: 'Syne', sans-serif; }
+
+  /* Glow ring behind phone */
+  .phone-glow {
+    position: absolute;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,204,0.15) 0%, transparent 70%);
+    filter: blur(30px);
+    animation: glowPulse 4s ease-in-out infinite;
+    z-index: -1;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity:0.6; transform:scale(1); }
+    50% { opacity:1; transform:scale(1.15); }
+  }
+
+  /* PARTICLES CANVAS */
+  #heroCanvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Orbiting rings */
+  .orbit-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,204,0.12);
+    animation: orbitSpin linear infinite;
+    pointer-events: none;
+  }
+  .orbit-ring-1 { width: 340px; height: 340px; animation-duration: 20s; }
+  .orbit-ring-2 { width: 480px; height: 480px; border-style: dashed; animation-duration: 30s; animation-direction: reverse; opacity: 0.6; }
+  .orbit-ring-3 { width: 620px; height: 620px; animation-duration: 45s; opacity: 0.3; }
+  @keyframes orbitSpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  .orbit-ring { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+  /* Orbit dot */
+  .orbit-dot {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--teal);
+    top: -4px;
+    left: calc(50% - 4px);
+    box-shadow: 0 0 12px var(--teal);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: scrollBounce 2s ease-in-out infinite;
+    z-index: 3;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--teal));
+  }
+  @keyframes scrollBounce {
+    0%,100% { transform:translateX(-50%) translateY(0); opacity:0.5; }
+    50% { transform:translateX(-50%) translateY(8px); opacity:1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* ═══════════════ FLOW SECTION ═══════════════ */
+  #flow {
+    padding: 120px 60px;
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 50%, var(--navy) 100%);
+    overflow: hidden;
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--teal);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  h2 .accent {
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .section-desc {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  .flow-visual {
+    position: relative;
+    height: 600px;
+    margin-top: 60px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, rgba(0,20,50,0.8) 0%, rgba(3,13,31,0.95) 100%);
+    border: 1px solid rgba(0,229,204,0.1);
+  }
+
+  #flowCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    border-radius: 24px;
+  }
+
+  .flow-legend {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .flow-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    background: rgba(3,13,31,0.7);
+    border: 1px solid rgba(0,229,204,0.15);
+    border-radius: 100px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+  }
+  .flow-legend-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+  .flow-legend-dot.origin { background: #0099ff; box-shadow: 0 0 6px #0099ff; }
+  .flow-legend-dot.dest { background: #00e5cc; box-shadow: 0 0 8px #00e5cc; }
+
+  .flow-tooltip {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    padding: 10px 16px;
+    background: rgba(3,13,31,0.85);
+    border: 1px solid rgba(0,229,204,0.2);
+    border-radius: 12px;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    backdrop-filter: blur(10px);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .flow-tooltip strong { color: var(--teal); display: block; font-family: 'Syne', sans-serif; margin-bottom: 2px; }
+
+  /* ═══════════════ FEATURES ═══════════════ */
+  #features {
+    padding: 120px 60px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .features-header {
+    text-align: center;
+    margin-bottom: 70px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 32px 26px;
+    backdrop-filter: blur(20px);
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,204,0.4), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-12px) rotateX(3deg);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,229,204,0.1);
+    border-color: rgba(0,229,204,0.35);
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(0,229,204,0.15), rgba(0,153,255,0.1));
+    border: 1px solid rgba(0,229,204,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .card-shine {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(0,229,204,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ═══════════════ HOW IT WORKS ═══════════════ */
+  #how {
+    padding: 120px 60px;
+    background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,153,255,0.06), transparent);
+    overflow: hidden;
+  }
+
+  .how-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .steps-flow {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-top: 70px;
+    gap: 20px;
+  }
+
+  .step-connector {
+    position: absolute;
+    top: 32px;
+    left: calc(12.5% + 32px);
+    right: calc(12.5% + 32px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--teal), var(--blue), var(--teal), var(--blue));
+    background-size: 200% 100%;
+    animation: flowLine 3s linear infinite;
+  }
+  @keyframes flowLine {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+  }
+  .step-connector::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    width: 60px; height: 7px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    border-radius: 4px;
+    animation: stepGlow 3s linear infinite;
+    filter: blur(3px);
+  }
+  @keyframes stepGlow {
+    from { left: 0; opacity:0; }
+    20% { opacity:1; }
+    80% { opacity:1; }
+    to { left: calc(100% - 60px); opacity:0; }
+  }
+
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .step-node {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--navy-light);
+    border: 2px solid rgba(0,229,204,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--teal);
+    position: relative;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px rgba(0,229,204,0.1);
+  }
+  .step:hover .step-node {
+    background: var(--teal);
+    color: var(--navy);
+    box-shadow: 0 0 40px rgba(0,229,204,0.4);
+    transform: scale(1.1);
+  }
+  .step-ring {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,204,0.15);
+    animation: ringPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%,100% { opacity:0.4; transform:scale(1); }
+    50% { opacity:0; transform:scale(1.3); }
+  }
+  .step-icon { font-size: 1.4rem; }
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .step-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.5; }
+
+  /* ═══════════════ IMPACT ═══════════════ */
+  #impact {
+    padding: 120px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 60px;
+    align-items: center;
+  }
+
+  .impact-text { max-width: 440px; }
+  .impact-text p {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-top: 20px;
+  }
+  .impact-text strong { color: var(--text); font-weight: 500; }
+
+  .impact-scenes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .impact-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 22px;
+    transition: all 0.35s ease;
+    backdrop-filter: blur(10px);
+  }
+  .impact-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(0,229,204,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .impact-card:nth-child(2) { margin-top: 28px; }
+  .impact-card:nth-child(4) { margin-top: 28px; }
+  .impact-icon { font-size: 2rem; margin-bottom: 14px; }
+  .impact-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+  }
+  .impact-card p { font-size: 0.8rem; color: var(--text-dim); line-height: 1.55; }
+
+  /* ═══════════════ TRUST ═══════════════ */
+  #trust {
+    padding: 100px 60px;
+    background: linear-gradient(180deg, var(--navy) 0%, rgba(4,15,35,1) 100%);
+    text-align: center;
+  }
+
+  .trust-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .trust-shield {
+    width: 96px; height: 96px;
+    margin: 0 auto 36px;
+    background: linear-gradient(135deg, rgba(0,229,204,0.1), rgba(0,153,255,0.08));
+    border: 1.5px solid rgba(0,229,204,0.25);
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    box-shadow: 0 0 40px rgba(0,229,204,0.15), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .trust-text {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+    font-weight: 300;
+    margin: 20px 0 50px;
+  }
+
+  .trust-badges {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .trust-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    font-size: 0.82rem;
+    backdrop-filter: blur(10px);
+    color: var(--text-dim);
+  }
+  .trust-badge-icon { font-size: 1rem; }
+
+  /* ═══════════════ VISION / GLOBE ═══════════════ */
+  #vision {
+    padding: 120px 60px;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .vision-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 60%, rgba(0,60,255,0.08), transparent);
+  }
+
+  .vision-inner { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; }
+  .vision-inner p {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+    font-weight: 300;
+    margin: 20px auto;
+  }
+
+  .ss-map-wrap {
+    position: relative;
+    margin: 36px auto 0;
+    max-width: 595px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background:
+      radial-gradient(circle at 25% 22%, rgba(0,170,210,0.18), transparent 34%),
+      linear-gradient(180deg, rgba(4,20,42,0.95) 0%, rgba(2,10,28,0.98) 100%);
+    border: 1px solid rgba(0,229,204,0.15);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(0,229,204,0.1), 0 30px 60px rgba(0,0,0,0.5);
+  }
+  .ss-map-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    line-height: 0;
+  }
+  .ss-map-container svg,
+  .ss-map-container img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ss-map-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    position: relative;
+    z-index: 1;
+    filter: brightness(0.88) contrast(1.08);
+  }
+  .ss-globe-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 72% 34%, rgba(0,229,204,0.14), transparent 16%),
+      radial-gradient(circle at 62% 42%, rgba(0,153,255,0.12), transparent 20%),
+      radial-gradient(circle at 30% 18%, rgba(0,170,210,0.18), transparent 28%),
+      linear-gradient(180deg, rgba(5,20,42,0.98) 0%, rgba(2,9,24,1) 100%);
+  }
+  .ss-globe-orbit {
+    position: absolute;
+    inset: 6% 7% 8% 9%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(118, 234, 255, 0.18);
+    background:
+      radial-gradient(circle at 34% 28%, rgba(170, 244, 255, 0.18), transparent 24%),
+      radial-gradient(circle at 58% 43%, rgba(72, 232, 255, 0.22), transparent 24%),
+      radial-gradient(circle at 46% 54%, rgba(0, 229, 204, 0.26), transparent 34%),
+      radial-gradient(circle at 42% 44%, rgba(7, 79, 118, 1), rgba(2, 14, 32, 1) 68%);
+    box-shadow:
+      inset -150px -140px 190px rgba(0,0,0,0.58),
+      inset 65px 40px 140px rgba(105,227,255,0.12),
+      inset 0 0 60px rgba(65, 200, 255, 0.08),
+      0 0 0 1px rgba(80, 220, 255, 0.08),
+      0 0 120px rgba(0, 187, 255, 0.18);
+    overflow: hidden;
+  }
+  .ss-globe-orbit::before,
+  .ss-globe-orbit::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ss-globe-orbit::before {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 7%, rgba(110,230,255,0.12) 7.2% 7.5%, transparent 7.8% 15%),
+      repeating-linear-gradient(180deg, transparent 0 10%, rgba(110,230,255,0.09) 10.2% 10.5%, transparent 10.8% 20%);
+    opacity: 0.42;
+    transform: scaleX(1.08) scaleY(0.94);
+  }
+  .ss-globe-orbit::after {
+    inset: 12% 10% 10% 18%;
+    border: 1px solid rgba(117, 236, 255, 0.12);
+    border-radius: 50%;
+    filter: blur(0.2px);
+  }
+  .ss-globe-continent {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(89, 232, 255, 0.36), rgba(0, 229, 204, 0.18));
+    clip-path: polygon(56% 18%, 61% 17%, 67% 21%, 72% 28%, 76% 35%, 76% 45%, 74% 54%, 72% 63%, 68% 69%, 65% 73%, 60% 77%, 56% 80%, 53% 78%, 50% 73%, 47% 67%, 46% 58%, 47% 49%, 49% 40%, 51% 31%);
+    opacity: 0.9;
+    box-shadow: inset 0 0 0 1px rgba(210,249,255,0.12);
+    filter: drop-shadow(0 0 16px rgba(0,229,204,0.22));
+  }
+  .ss-globe-country {
+    position: absolute;
+    left: 56.8%;
+    top: 42.6%;
+    width: 9.5%;
+    height: 11%;
+    background: linear-gradient(180deg, rgba(173,255,249,0.95), rgba(0,229,204,0.75));
+    clip-path: polygon(28% 6%, 55% 0%, 81% 18%, 100% 43%, 89% 76%, 62% 100%, 30% 90%, 0% 64%, 7% 29%);
+    border: 1px solid rgba(227,255,255,0.5);
+    box-shadow: 0 0 18px rgba(0,229,204,0.38);
+  }
+  .ss-globe-focus {
+    position: absolute;
+    width: 22%;
+    height: 22%;
+    left: 52%;
+    top: 38%;
+    border-radius: 50%;
+    border: 1px solid rgba(0,229,204,0.28);
+    box-shadow:
+      0 0 0 18px rgba(0,229,204,0.03),
+      0 0 0 42px rgba(0,229,204,0.02),
+      inset 0 0 18px rgba(0,229,204,0.1);
+  }
+  .ss-globe-focus::before,
+  .ss-globe-focus::after {
+    content: "";
+    position: absolute;
+    inset: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ss-globe-focus::before {
+    width: 16px;
+    height: 16px;
+    background: #00e5cc;
+    box-shadow: 0 0 20px rgba(0,229,204,0.9);
+  }
+  .ss-globe-focus::after {
+    width: 64px;
+    height: 64px;
+    border: 1px solid rgba(0,229,204,0.28);
+  }
+  .ss-globe-callout {
+    position: absolute;
+    left: 63%;
+    top: 35%;
+    padding: 8px 12px;
+    border: 1px solid rgba(120, 240, 255, 0.2);
+    border-radius: 999px;
+    background: rgba(4, 18, 37, 0.78);
+    color: rgba(207, 250, 255, 0.94);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+    white-space: nowrap;
+  }
+  #ssMapCanvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #visionGlobeCanvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .ss-map-label {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(0,229,204,0.35);
+    white-space: nowrap;
+  }
+
+  /* ═══════════════ FINAL CTA ═══════════════ */
+  #cta {
+    padding: 120px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0,229,204,0.08), transparent),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,153,255,0.06), transparent),
+      var(--navy-mid);
+  }
+
+  #ctaCanvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cta-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .cta-inner h2 { font-size: clamp(2.4rem, 4.5vw, 4rem); margin-bottom: 16px; }
+  .cta-inner p {
+    color: var(--text-dim);
+    font-weight: 300;
+    font-size: 1.05rem;
+    margin-bottom: 44px;
+    line-height: 1.7;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .cta-input {
+    flex: 1;
+    padding: 16px 22px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,229,204,0.2);
+    border-radius: 100px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    backdrop-filter: blur(10px);
+  }
+  .cta-input::placeholder { color: var(--text-dim); }
+  .cta-input:focus { border-color: var(--teal); box-shadow: 0 0 20px rgba(0,229,204,0.15); }
+
+  .cta-note {
+    margin-top: 16px;
+    font-size: 0.75rem;
+    color: rgba(232,244,255,0.3);
+    letter-spacing: 0.03em;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-top: 80px;
+    padding-top: 50px;
+    border-top: 1px solid rgba(0,229,204,0.08);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--teal));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 0.8rem; color: var(--text-dim); margin-top: 6px; letter-spacing: 0.04em; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.2);
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 18px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 100px 24px 60px; }
+    .hero-content { grid-template-columns: 1fr; gap: 40px; }
+    .hero-visual { height: 360px; }
+    #flow, #features, #how, #impact, #trust, #vision, #cta { padding: 80px 24px; }
+    .cards-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .steps-flow { flex-direction: column; align-items: center; }
+    .step-connector { display: none; }
+    .impact-grid { grid-template-columns: 1fr; }
+    .cta-form { flex-direction: column; }
+    .stats-row { gap: 30px; flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .impact-scenes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <img src="wewco-hor-blue.png" alt="Wew Co." />
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#trust">Security</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Get Early Access</button>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <canvas id="heroCanvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="badge"><span class="badge-dot"></span> Now accepting early access</div>
+      <h1>Send money home.<br><em>Instantly.</em></h1>
+      <p class="hero-sub">No delays. No stress. Just flow.<br>Move money across borders in seconds — built for South Sudan and the diaspora that supports it.</p>
+      <div class="cta-group">
+        <button class="btn-primary" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Join Waitlist</button>
+        <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works →</button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="orbit-ring orbit-ring-1"><div class="orbit-dot"></div></div>
+      <div class="orbit-ring orbit-ring-2"></div>
+      <div class="orbit-ring orbit-ring-3"></div>
+      <div class="phone-glow"></div>
+      <div class="phone-wrapper" id="phoneWrapper">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-header">
+              <span>9:41</span>
+              <span>●●● 5G</span>
+            </div>
+            <div class="phone-balance">
+              <div class="balance-label">Available Balance</div>
+              <div class="balance-amount">$1,240.00</div>
+              <div class="balance-sub">≈ 1,630,800 SSP</div>
+            </div>
+            <div class="phone-actions">
+              <div class="phone-action"><div class="phone-action-icon">⚡</div>Send</div>
+              <div class="phone-action"><div class="phone-action-icon">⬇</div>Receive</div>
+            </div>
+            <div class="phone-tx-list">
+              <div class="phone-tx-label">Recent</div>
+              <div class="phone-tx">
+                <div class="tx-avatar">AM</div>
+                <div class="tx-info">
+                  <div class="tx-name">Amara M.</div>
+                  <div class="tx-time">2 min ago · Juba</div>
+                </div>
+                <div class="tx-amount">+$120</div>
+              </div>
+              <div class="phone-tx">
+                <div class="tx-avatar">DK</div>
+                <div class="tx-info">
+                  <div class="tx-name">David K.</div>
+                  <div class="tx-time">1 hr ago · Malakal</div>
+                </div>
+                <div class="tx-amount">+$80</div>
+              </div>
+              <div class="phone-tx">
+                <div class="tx-avatar">SL</div>
+                <div class="tx-info">
+                  <div class="tx-name">Sara L.</div>
+                  <div class="tx-time">3 hrs ago · Wau</div>
+                </div>
+                <div class="tx-amount">+$200</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══ FLOW ═══ -->
+<section id="flow">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-label reveal">Money Flow</div>
+    <h2 class="reveal">Where <span class="accent">money flows</span></h2>
+    <p class="section-desc reveal">Move money across borders in seconds — simple, fast, and reliable. From anywhere in the world, straight to South Sudan.</p>
+    <div class="flow-visual reveal">
+      <canvas id="flowCanvas"></canvas>
+      <div class="flow-tooltip">
+        <strong>🇸🇸 Juba, South Sudan</strong>
+        Receiving from 8+ countries
+      </div>
+      <div class="flow-legend">
+        <div class="flow-legend-item"><div class="flow-legend-dot origin"></div>Origin city</div>
+        <div class="flow-legend-item"><div class="flow-legend-dot dest"></div>Juba — destination</div>
+        <div class="flow-legend-item">✦ Drag to rotate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section id="features">
+  <div class="features-header reveal">
+    <div class="section-label" style="justify-content:center">Features</div>
+    <h2>Built for <span class="accent">real speed</span></h2>
+    <p class="section-desc" style="margin:16px auto 0;text-align:center">Everything you need to send, receive, and manage money — designed to work for you.</p>
+  </div>
+
+  <div class="cards-grid">
+    <div class="feature-card reveal" data-delay="0">
+      <div class="card-shine"></div>
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Instant Transfers</div>
+      <div class="card-desc">Send money in seconds. No waiting days for your family to receive funds. Real-time, every time.</div>
+    </div>
+    <div class="feature-card reveal" data-delay="100">
+      <div class="card-shine"></div>
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Secure & Verified</div>
+      <div class="card-desc">Every transaction is encrypted and verified. Your money and identity are always protected.</div>
+    </div>
+    <div class="feature-card reveal" data-delay="200">
+      <div class="card-shine"></div>
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Cross-Border Payments</div>
+      <div class="card-desc">USD to SSP and beyond. Send across borders with transparent, competitive exchange rates.</div>
+    </div>
+    <div class="feature-card reveal" data-delay="300">
+      <div class="card-shine"></div>
+      <div class="card-icon">📱</div>
+      <div class="card-title">Built for Everyday Use</div>
+      <div class="card-desc">Simple enough for anyone. Powerful enough for every payment — from family support to business.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section id="how">
+  <div class="how-inner">
+    <div class="section-label reveal">Process</div>
+    <h2 class="reveal">Four steps to <span class="accent">send</span></h2>
+
+    <div class="steps-flow reveal">
+      <div class="step-connector"></div>
+      <div class="step">
+        <div class="step-node"><div class="step-ring"></div>01</div>
+        <div class="step-icon">👤</div>
+        <div class="step-title">Create Account</div>
+        <div class="step-desc">Sign up in minutes. Fast verification, no paperwork.</div>
+      </div>
+      <div class="step">
+        <div class="step-node"><div class="step-ring"></div>02</div>
+        <div class="step-icon">💳</div>
+        <div class="step-title">Add Money</div>
+        <div class="step-desc">Top up via bank, card, or mobile money — your choice.</div>
+      </div>
+      <div class="step">
+        <div class="step-node"><div class="step-ring"></div>03</div>
+        <div class="step-icon">⚡</div>
+        <div class="step-title">Send Instantly</div>
+        <div class="step-desc">Choose who to send to. One tap and it's gone — fast.</div>
+      </div>
+      <div class="step">
+        <div class="step-node"><div class="step-ring"></div>04</div>
+        <div class="step-icon">🏦</div>
+        <div class="step-title">Receive or Withdraw</div>
+        <div class="step-desc">Cash out to mobile money, bank, or agent network.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ IMPACT ═══ -->
+<section id="impact">
+  <div class="impact-grid">
+    <div class="impact-text reveal">
+      <div class="section-label">Real Life</div>
+      <h2>Built for <span class="accent">real life</span></h2>
+      <p>Money isn't just numbers. It's a parent paying school fees. It's a business buying supplies. It's a family staying connected across thousands of miles.<br><br><strong>Wew Co. makes those moments happen — instantly.</strong></p>
+    </div>
+    <div class="impact-scenes reveal">
+      <div class="impact-card">
+        <div class="impact-icon">👨‍👩‍👧</div>
+        <h3>Family Support</h3>
+        <p>Send school fees, groceries, and care to your family in South Sudan — without the wait.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">🏪</div>
+        <h3>Small Business</h3>
+        <p>Pay suppliers, receive customer payments, and grow your business with reliable transfers.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">✈️</div>
+        <h3>Diaspora Remittance</h3>
+        <p>Living abroad? Send money home in seconds. More arrives, with less lost to fees.</p>
+      </div>
+      <div class="impact-card">
+        <div class="impact-icon">🤝</div>
+        <h3>Community Payments</h3>
+        <p>From church collections to community funds — easy, traceable, trusted.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRUST ═══ -->
+<section id="trust">
+  <div class="trust-inner reveal">
+    <div class="trust-shield">🛡️</div>
+    <div class="section-label" style="justify-content:center">Security</div>
+    <h2>Designed for <span class="accent">trust</span></h2>
+    <p class="trust-text">Every transaction is protected with full verification and secure systems. We built Wew Co. with the same rigor trusted by global financial institutions — so you never have to worry.</p>
+    <div class="trust-badges">
+      <div class="trust-badge"><span class="trust-badge-icon">🔐</span> End-to-end encryption</div>
+      <div class="trust-badge"><span class="trust-badge-icon">✅</span> KYC verified</div>
+      <div class="trust-badge"><span class="trust-badge-icon">🏛️</span> Regulated & compliant</div>
+      <div class="trust-badge"><span class="trust-badge-icon">📊</span> Real-time monitoring</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VISION ═══ -->
+<section id="vision">
+  <div class="vision-bg"></div>
+  <div class="vision-inner">
+    <div class="section-label reveal" style="justify-content:center">Vision</div>
+    <h2 class="reveal">The future of money<br>in <span class="accent">South Sudan</span></h2>
+    <p class="reveal">Wew Co. is building the financial infrastructure for a connected, cash-light future where every person has access to fast, affordable, and trusted financial services.</p>
+    <div class="ss-map-wrap reveal">
+      <div class="ss-map-container" id="ssMapContainer">
+        <canvas id="visionGlobeCanvas" aria-hidden="true"></canvas>
+      </div>
+      <div class="ss-map-label">South Sudan - Zoomed Globe Network</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <canvas id="ctaCanvas"></canvas>
+  <div class="cta-inner reveal">
+    <div class="badge" style="margin:0 auto 28px"><span class="badge-dot"></span> Limited Early Access</div>
+    <h2>Be among<br>the <em style="font-style:normal;background:linear-gradient(135deg,var(--teal),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent">first</em></h2>
+    <p>Join thousands on the waitlist. Get early access, zero fees for the first 3 months, and help shape the future of money in South Sudan.</p>
+    <div class="cta-form">
+      <input type="email" class="cta-input" placeholder="Your email or phone number">
+      <button class="btn-primary">Get Access</button>
+    </div>
+    <p class="cta-note">No spam. No commitment. Cancel anytime.</p>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num">12k+</div><div class="stat-label">On Waitlist</div></div>
+      <div class="stat"><div class="stat-num">&lt;3s</div><div class="stat-label">Transfer Speed</div></div>
+      <div class="stat"><div class="stat-num">0%</div><div class="stat-label">Early Access Fees</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">
+    <img src="wewco-hor-blue.png" alt="Wew Co." />
+  </div>
+  <span>© 2025 Wew Co. All rights reserved.</span>
+  <span>Made for South Sudan & the world 🌍</span>
+</footer>
+
+<script>
+/* ── CURSOR ─────────────────────────────── */
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+function animRing() {
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  cursorRing.style.left=rx+'px'; cursorRing.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('button,a,.feature-card,.impact-card,.step').forEach(el => {
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='20px'; cursor.style.height='20px'; cursorRing.style.width='56px'; cursorRing.style.height='56px'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='12px'; cursor.style.height='12px'; cursorRing.style.width='36px'; cursorRing.style.height='36px'; });
+});
+
+/* ── PHONE PARALLAX ─────────────────────── */
+const phoneWrapper = document.getElementById('phoneWrapper');
+let targetRX=0, targetRY=0, curRX=-12, curRY=4;
+document.addEventListener('mousemove', e => {
+  const cx = window.innerWidth/2, cy = window.innerHeight/2;
+  targetRY = -12 + (e.clientX - cx)/cx * 10;
+  targetRX = 4 + (e.clientY - cy)/cy * 6;
+});
+function animPhone() {
+  curRX += (targetRX-curRX)*0.05;
+  curRY += (targetRY-curRY)*0.05;
+  if(phoneWrapper) phoneWrapper.style.transform=`rotateY(${curRY}deg) rotateX(${curRX}deg)`;
+  requestAnimationFrame(animPhone);
+}
+animPhone();
+
+/* ── CARD SHINE ─────────────────────────── */
+document.querySelectorAll('.feature-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left)/r.width)*100;
+    const y = ((e.clientY - r.top)/r.height)*100;
+    card.querySelector('.card-shine').style.setProperty('--mx', x+'%');
+    card.querySelector('.card-shine').style.setProperty('--my', y+'%');
+  });
+});
+
+/* ── HERO PARTICLES ─────────────────────── */
+(function() {
+  const canvas = document.getElementById('heroCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const particles = [];
+  for(let i=0;i<70;i++) {
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*1.5+0.3,
+      vx: (Math.random()-0.5)*0.3,
+      vy: (Math.random()-0.5)*0.3,
+      opacity: Math.random()*0.5+0.1,
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0) p.x=canvas.width; if(p.x>canvas.width) p.x=0;
+      if(p.y<0) p.y=canvas.height; if(p.y>canvas.height) p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,229,204,${p.opacity})`;
+      ctx.fill();
+    });
+    // connect nearby
+    for(let i=0;i<particles.length;i++) {
+      for(let j=i+1;j<particles.length;j++) {
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<100) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle=`rgba(0,229,204,${0.06*(1-d/100)})`;
+          ctx.lineWidth=0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── GLOBE (GeoJSON canvas) ───────────────────── */
+(function() {
+  const container = document.getElementById('flowCanvas');
+  if (!container) return;
+
+  // Load D3 for geo projection, then TopoJSON, then world data
+  function loadScript(src, cb) {
+    const s = document.createElement('script'); s.src = src; s.onload = cb; document.head.appendChild(s);
+  }
+
+  loadScript('https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js', () => {
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js', () => {
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+        .then(r => r.json())
+        .then(world => {
+          buildGlobe(world);
+          buildVisionGlobe(world);
+        });
+    });
+  });
+
+  // Country ISO → name map (major countries)
+  const countryNames = {
+    4:'Afghanistan',8:'Albania',12:'Algeria',24:'Angola',36:'Australia',40:'Austria',50:'Bangladesh',
+    56:'Belgium',64:'Bhutan',68:'Bolivia',76:'Brazil',100:'Bulgaria',116:'Cambodia',120:'Cameroon',
+    124:'Canada',144:'Sri Lanka',152:'Chile',156:'China',170:'Colombia',178:'Congo',188:'Costa Rica',
+    191:'Croatia',192:'Cuba',203:'Czech Rep.',204:'Benin',208:'Denmark',218:'Ecuador',818:'Egypt',
+    231:'Ethiopia',246:'Finland',250:'France',266:'Gabon',276:'Germany',288:'Ghana',300:'Greece',
+    320:'Guatemala',324:'Guinea',332:'Haiti',340:'Honduras',356:'India',360:'Indonesia',364:'Iran',
+    368:'Iraq',372:'Ireland',376:'Israel',380:'Italy',388:'Jamaica',392:'Japan',400:'Jordan',
+    398:'Kazakhstan',404:'Kenya',408:'North Korea',410:'South Korea',414:'Kuwait',418:'Laos',
+    422:'Lebanon',430:'Liberia',434:'Libya',484:'Mexico',504:'Morocco',508:'Mozambique',
+    516:'Namibia',524:'Nepal',528:'Netherlands',540:'New Caledonia',554:'New Zealand',566:'Nigeria',
+    578:'Norway',586:'Pakistan',591:'Panama',600:'Paraguay',604:'Peru',608:'Philippines',616:'Poland',
+    620:'Portugal',630:'Puerto Rico',642:'Romania',643:'Russia',646:'Rwanda',682:'Saudi Arabia',
+    686:'Senegal',694:'Sierra Leone',706:'Somalia',710:'South Africa',728:'South Sudan',
+    724:'Spain',729:'Sudan',752:'Sweden',756:'Switzerland',760:'Syria',764:'Thailand',
+    780:'Trinidad & Tobago',788:'Tunisia',792:'Turkey',800:'Uganda',804:'Ukraine',
+    784:'UAE',826:'United Kingdom',834:'Tanzania',840:'United States',858:'Uruguay',
+    862:'Venezuela',704:'Vietnam',887:'Yemen',894:'Zambia',716:'Zimbabwe',
+  };
+
+  // Continent colour fills (by rough geography - we'll colour by continent)
+  const continentColor = {
+    'NA': 'rgba(0,80,160,0.55)',
+    'SA': 'rgba(0,100,130,0.55)',
+    'EU': 'rgba(0,70,140,0.55)',
+    'AF': 'rgba(0,110,100,0.55)',
+    'AS': 'rgba(0,60,120,0.55)',
+    'OC': 'rgba(0,90,110,0.55)',
+    'AN': 'rgba(20,40,80,0.4)',
+  };
+
+  // ISO numeric → continent
+  function getContinent(id) {
+    const n = +id;
+    if ([840,124,484,320,340,332,188,192,388,558,591,600,630,222,214,320,558,591,192,192].includes(n)) return 'NA';
+    if ([76,32,152,170,604,858,862,600,598,328,740,68,218,724,780,531,630,535].includes(n)) return 'SA';
+    if ([276,250,380,724,826,528,56,756,40,616,620,752,208,246,578,300,642,643,100,703,703,191,348,756,705,703,703,703,703,703,203,372,233,428,440,442,470,498,807,499,688,703,705,703,703,703].includes(n)) return 'EU';
+    if (n >= 400 && n <= 900 && ![840,124,484].includes(n)) {
+      // Africa roughly 12-900 with Africa codes
+      if ([12,24,204,72,86,854,108,174,120,140,148,178,180,204,262,266,288,324,404,430,434,466,478,504,516,562,566,624,638,646,686,694,706,710,716,728,729,768,800,818,834,894,716,710,686,678,174,262,266,716,638,174,174,174,720,324,288,288,288,428,706,706].includes(n)) return 'AF';
+    }
+    if ([4,50,64,144,356,360,364,368,376,392,400,410,408,418,422,462,496,524,586,608,682,760,764,792,784,704,860,887,400,51,31,50,96,116,418,458,418,104,524,704,764,144,690,356,356,356,356,356,356].includes(n)) return 'AS';
+    if ([36,554,598,540,548,184,090,242,258,266,520,570,574,583,584,585,598,882,776,798,882,520,570,816,296].includes(n)) return 'OC';
+    // Fallback by numeric range
+    if (n >= 8 && n <= 300) return 'EU';
+    if (n >= 400 && n <= 800) return 'AF';
+    if (n > 800) return 'AS';
+    return 'EU';
+  }
+
+  function buildGlobe(world) {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border-radius:24px;cursor:grab';
+    container.style.position = 'relative';
+    // replace the existing flowCanvas with a div wrapper + new canvas
+    container.parentNode.insertBefore(canvas, container);
+    container.style.display = 'none'; // hide the original canvas tag
+
+    let W = container.parentNode.offsetWidth || 800;
+    let H = 600;
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    window.addEventListener('resize', () => {
+      W = canvas.parentNode.offsetWidth || 800;
+      canvas.width = W; canvas.height = H;
+    });
+
+    const countries = topojson.feature(world, world.objects.countries);
+    const borders   = topojson.mesh(world, world.objects.countries, (a,b) => a !== b);
+
+    // Projection — orthographic for globe look
+    let rotX = 20, rotY = 0; // degrees
+    let isDrag = false, dragStartX = 0, dragStartY = 0, dragRotX = 0, dragRotY = 0;
+    let velX = 0, autoRotSpeed = 0.12;
+
+    function makeProjection() {
+      return d3.geoOrthographic()
+        .scale(Math.min(W, H) * 0.42)
+        .translate([W / 2, H / 2])
+        .rotate([-rotY, -rotX, 0])
+        .clipAngle(90);
+    }
+
+    // Origin cities → Juba arcs
+    const JUBA = { lat: 4.85, lon: 31.58, name: 'Juba 🇸🇸' };
+    const origins = [
+      { lat: 40.71, lon: -74.01, name: 'New York',      flag: '🇺🇸' },
+      { lat: 51.51, lon: -0.13,  name: 'London',        flag: '🇬🇧' },
+      { lat: 25.20, lon: 55.27,  name: 'Dubai',         flag: '🇦🇪' },
+      { lat: -1.29, lon: 36.82,  name: 'Nairobi',       flag: '🇰🇪' },
+      { lat: 48.86, lon: 2.35,   name: 'Paris',         flag: '🇫🇷' },
+      { lat: 37.77, lon: -122.4, name: 'San Francisco', flag: '🇺🇸' },
+      { lat: 1.35,  lon: 103.82, name: 'Singapore',     flag: '🇸🇬' },
+      { lat: 9.05,  lon: 7.49,   name: 'Abuja',         flag: '🇳🇬' },
+      { lat: -33.87,lon: 151.21, name: 'Sydney',        flag: '🇦🇺' },
+      { lat: 55.75, lon: 37.62,  name: 'Moscow',        flag: '🇷🇺' },
+      { lat: 30.04, lon: 31.24,  name: 'Cairo',         flag: '🇪🇬' },
+    ];
+
+    // Arc particles
+    const particles = origins.map((o, i) => ({
+      origin: o,
+      t: (i / origins.length),
+      speed: 0.0018 + Math.random() * 0.001,
+    }));
+
+    // Country label positions (centroid-ish, major countries only)
+    const labelCountries = new Set([840,76,156,643,124,36,356,826,250,276,380,724,528,752,578,246,300,616,642,100,792,682,364,784,704,710,566,404,504,12,818,729,728,694,686,800,716,508,516,288,254,174,624,706,430,140,178,72,748,266,204,426,120,4,50,860,392,408,410,600,152,170,604,858,862,484,340,332,320,591,558,600,116,418,408,360,104,586,608,764,144,462,496,398,860]);
+
+    let tick = 0;
+
+    function draw() {
+      tick += 0.014;
+      ctx.clearRect(0, 0, W, H);
+
+      const proj = makeProjection();
+      const path = d3.geoPath(proj, ctx);
+
+      // ── Background: deep ocean ──
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      const oceanGrad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.min(W,H)*0.44);
+      oceanGrad.addColorStop(0,   'rgba(4,20,50,1)');
+      oceanGrad.addColorStop(0.6, 'rgba(2,12,32,1)');
+      oceanGrad.addColorStop(1,   'rgba(0,8,20,1)');
+      ctx.fillStyle = oceanGrad;
+      ctx.fill();
+
+      // ── Graticule ──
+      const graticule = d3.geoGraticule().step([20, 20])();
+      ctx.beginPath();
+      path(graticule);
+      ctx.strokeStyle = 'rgba(0,80,160,0.18)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+
+      // ── Countries fill ──
+      countries.features.forEach(feature => {
+        const id = feature.id;
+        const cont = getContinent(id);
+        let fillColor;
+        // Special highlight for South Sudan + neighbours
+        if (+id === 728) fillColor = 'rgba(0,229,204,0.55)'; // South Sudan
+        else if ([404,800,706,231,716,729,178,120].includes(+id)) fillColor = 'rgba(0,180,150,0.35)';
+        else {
+          const baseColors = {
+            NA: [0,70,150], SA: [0,90,120], EU: [0,60,130],
+            AF: [0,100,90],  AS: [0,55,110], OC: [0,80,100],
+          };
+          const [r2,g2,b2] = baseColors[cont] || [0,60,120];
+          fillColor = `rgba(${r2},${g2},${b2},0.6)`;
+        }
+        ctx.beginPath();
+        path(feature);
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+      });
+
+      // ── Country borders ──
+      ctx.beginPath();
+      path(borders);
+      ctx.strokeStyle = 'rgba(0,150,220,0.22)';
+      ctx.lineWidth = 0.5;
+      ctx.stroke();
+
+      // ── Sphere outline ──
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      ctx.strokeStyle = 'rgba(0,229,204,0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // ── Country name labels ──
+      // Proper visibility: check if centroid is on the front hemisphere using dot product
+      const toRad = d => d * Math.PI / 180;
+      // Camera look direction in globe-local space (inverse of rotation)
+      const camLon = rotY;   // longitude the camera is centred on
+      const camLat = -rotX;  // latitude the camera is centred on
+
+      countries.features.forEach(feature => {
+        if (!labelCountries.has(+feature.id)) return;
+        const name = countryNames[+feature.id];
+        if (!name) return;
+
+        const gc = d3.geoCentroid(feature); // [lon, lat]
+        if (!gc) return;
+
+        // Dot product between centroid unit vector and camera forward vector
+        // If dot > cos(75°) ≈ 0.26, the point is well within the visible hemisphere
+        const dLon = toRad(gc[0] - camLon);
+        const lat1 = toRad(gc[1]);
+        const lat2 = toRad(camLat);
+        const dot = Math.sin(lat1)*Math.sin(lat2) + Math.cos(lat1)*Math.cos(lat2)*Math.cos(dLon);
+        if (dot < 0.18) return; // behind or on edge — skip
+
+        const centroid = proj(gc);
+        if (!centroid) return;
+        const [cx2, cy2] = centroid;
+
+        // Extra guard: must be inside the sphere circle on screen
+        const R2 = Math.min(W, H) * 0.42;
+        if (Math.sqrt((cx2 - W/2)**2 + (cy2 - H/2)**2) > R2 * 0.93) return;
+
+        const isSS = +feature.id === 728;
+        // Fade labels near the horizon (dot close to 0.18)
+        const edgeFade = Math.min(1, (dot - 0.18) / 0.25);
+
+        ctx.save();
+        ctx.globalAlpha = edgeFade;
+        ctx.font = isSS ? 'bold 11px Syne, sans-serif' : '8px DM Sans, sans-serif';
+        ctx.fillStyle = isSS ? '#00e5cc' : 'rgba(160,210,255,0.75)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (isSS) {
+          ctx.shadowColor = '#00e5cc';
+          ctx.shadowBlur = 10;
+        }
+        ctx.fillText(name, cx2, cy2);
+        ctx.restore();
+      });
+
+      // ── Continent labels ──
+      const continentLabels = [
+        { name: 'NORTH AMERICA', lon: -100, lat: 48 },
+        { name: 'SOUTH AMERICA', lon: -58,  lat: -15 },
+        { name: 'EUROPE',        lon: 15,   lat: 54 },
+        { name: 'AFRICA',        lon: 22,   lat: 4  },
+        { name: 'ASIA',          lon: 90,   lat: 44 },
+        { name: 'AUSTRALIA',     lon: 134,  lat: -26 },
+        { name: 'ANTARCTICA',    lon: 0,    lat: -78 },
+      ];
+      continentLabels.forEach(cl => {
+        // Dot product visibility check
+        const dLon = toRad(cl.lon - camLon);
+        const lat1 = toRad(cl.lat);
+        const lat2 = toRad(camLat);
+        const dot = Math.sin(lat1)*Math.sin(lat2) + Math.cos(lat1)*Math.cos(lat2)*Math.cos(dLon);
+        if (dot < 0.25) return;
+
+        const pt = proj([cl.lon, cl.lat]);
+        if (!pt) return;
+        const R2 = Math.min(W, H) * 0.42;
+        if (Math.sqrt((pt[0]-W/2)**2 + (pt[1]-H/2)**2) > R2 * 0.88) return;
+
+        const fade = Math.min(1, (dot - 0.25) / 0.3);
+        ctx.save();
+        ctx.globalAlpha = fade * 0.35;
+        ctx.font = 'bold 9px Syne, sans-serif';
+        ctx.fillStyle = 'rgba(0,229,204,1)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cl.name, pt[0], pt[1]);
+        ctx.restore();
+      });
+
+      // ── Arc lines ──
+      origins.forEach((o, i) => {
+        const arcGeo = { type: 'LineString', coordinates: [[o.lon, o.lat], [JUBA.lon, JUBA.lat]] };
+        // interpolate arc properly via d3.geoInterpolate for great circle
+        const interp = d3.geoInterpolate([o.lon, o.lat], [JUBA.lon, JUBA.lat]);
+        const arcCoords = [];
+        for (let s = 0; s <= 60; s++) arcCoords.push(interp(s/60));
+        const arcFeat = { type: 'LineString', coordinates: arcCoords };
+
+        ctx.beginPath();
+        path(arcFeat);
+        const phase = (tick * 1.2 + i * 0.6) % (Math.PI * 2);
+        const alpha = 0.08 + 0.18 * (0.5 + 0.5 * Math.sin(phase));
+        ctx.strokeStyle = `rgba(0,180,255,${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // ── Particles along arcs ──
+      particles.forEach((p, i) => {
+        p.t += p.speed;
+        if (p.t > 1) p.t = 0;
+        const interp = d3.geoInterpolate([p.origin.lon, p.origin.lat], [JUBA.lon, JUBA.lat]);
+        const pt = proj(interp(p.t));
+        if (!pt) return;
+        const scale2 = Math.min(W, H) * 0.42;
+        const dist = Math.sqrt((pt[0]-W/2)**2 + (pt[1]-H/2)**2);
+        if (dist > scale2 * 0.98) return;
+
+        const fade = Math.sin(Math.PI * p.t);
+        const r = 3 + fade * 2;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], r, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(0,229,204,${fade * 0.9})`;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#00e5cc';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // ── Origin city dots ──
+      origins.forEach(o => {
+        // Dot product check
+        const dLon2 = toRad(o.lon - camLon);
+        const lt1 = toRad(o.lat), lt2 = toRad(camLat);
+        const dot2 = Math.sin(lt1)*Math.sin(lt2) + Math.cos(lt1)*Math.cos(lt2)*Math.cos(dLon2);
+        if (dot2 < 0.1) return;
+
+        const pt = proj([o.lon, o.lat]);
+        if (!pt) return;
+        const R2 = Math.min(W, H) * 0.42;
+        if (Math.sqrt((pt[0]-W/2)**2+(pt[1]-H/2)**2) > R2*0.96) return;
+
+        const fade2 = Math.min(1, (dot2 - 0.1) / 0.2);
+        ctx.save();
+        ctx.globalAlpha = fade2;
+        // dot
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 4, 0, Math.PI*2);
+        ctx.fillStyle = '#0099ff';
+        ctx.shadowBlur = 10; ctx.shadowColor = '#0099ff';
+        ctx.fill(); ctx.shadowBlur = 0;
+        // ring
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 7, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(0,153,255,0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        // label
+        ctx.font = 'bold 9px DM Sans, sans-serif';
+        ctx.fillStyle = 'rgba(200,230,255,0.9)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.shadowBlur = 0;
+        ctx.fillText(`${o.flag} ${o.name}`, pt[0], pt[1] - 9);
+        ctx.restore();
+      });
+
+      // ── JUBA dot (big glowing) ──
+      const jubaDLon = toRad(JUBA.lon - camLon);
+      const jubaLt1 = toRad(JUBA.lat), jubaLt2 = toRad(camLat);
+      const jubaDot = Math.sin(jubaLt1)*Math.sin(jubaLt2) + Math.cos(jubaLt1)*Math.cos(jubaLt2)*Math.cos(jubaDLon);
+      const jubaPt = jubaDot > 0.05 ? proj([JUBA.lon, JUBA.lat]) : null;
+      if (jubaPt) {
+        const R2 = Math.min(W, H) * 0.42;
+        if (Math.sqrt((jubaPt[0]-W/2)**2+(jubaPt[1]-H/2)**2) < R2*0.96) {
+          const jubaFade = Math.min(1, (jubaDot - 0.05) / 0.2);
+          ctx.save();
+          ctx.globalAlpha = jubaFade;
+          const pulse = 0.5 + 0.5 * Math.sin(tick * 3);
+          // outer pulses
+          ctx.beginPath();
+          ctx.arc(jubaPt[0], jubaPt[1], 18 + pulse * 10, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(0,229,204,${0.07 * (1-pulse)})`;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(jubaPt[0], jubaPt[1], 11 + pulse * 5, 0, Math.PI*2);
+          ctx.fillStyle = `rgba(0,229,204,${0.14 * (1-pulse)})`;
+          ctx.fill();
+          // core
+          ctx.beginPath();
+          ctx.arc(jubaPt[0], jubaPt[1], 6, 0, Math.PI*2);
+          ctx.fillStyle = '#00e5cc';
+          ctx.shadowBlur = 20; ctx.shadowColor = '#00e5cc';
+          ctx.fill(); ctx.shadowBlur = 0;
+          // label
+          ctx.font = 'bold 11px Syne, sans-serif';
+          ctx.fillStyle = '#00e5cc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.shadowBlur = 14; ctx.shadowColor = '#00e5cc';
+          ctx.fillText('Juba 🇸🇸', jubaPt[0], jubaPt[1] - 10);
+          ctx.shadowBlur = 0;
+          ctx.restore();
+        }
+      }
+
+      // ── Atmosphere glow rim ──
+      const rimGrad = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.39, W/2, H/2, Math.min(W,H)*0.48);
+      rimGrad.addColorStop(0, 'transparent');
+      rimGrad.addColorStop(0.7, 'rgba(0,100,200,0.06)');
+      rimGrad.addColorStop(1, 'rgba(0,229,204,0.12)');
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      ctx.strokeStyle = rimGrad;
+      ctx.lineWidth = 18;
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    // ── Drag to rotate ──
+    canvas.addEventListener('mousedown', e => {
+      isDrag = true; canvas.style.cursor = 'grabbing';
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      dragRotX = rotX; dragRotY = rotY;
+    });
+    window.addEventListener('mouseup', () => { isDrag = false; canvas.style.cursor = 'grab'; });
+    window.addEventListener('mousemove', e => {
+      if (!isDrag) return;
+      rotY = dragRotY + (e.clientX - dragStartX) * 0.3;
+      rotX = Math.max(-70, Math.min(70, dragRotX - (e.clientY - dragStartY) * 0.3));
+      velX = (e.clientX - dragStartX) * 0.01;
+    });
+    canvas.addEventListener('touchstart', e => {
+      isDrag = true; dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+      dragRotX = rotX; dragRotY = rotY;
+    }, { passive: true });
+    window.addEventListener('touchend', () => { isDrag = false; });
+    window.addEventListener('touchmove', e => {
+      if (!isDrag) return;
+      rotY = dragRotY + (e.touches[0].clientX - dragStartX) * 0.3;
+      rotX = Math.max(-70, Math.min(70, dragRotX - (e.touches[0].clientY - dragStartY) * 0.3));
+    }, { passive: true });
+
+    // ── Auto rotate ──
+    setInterval(() => { if (!isDrag) rotY += autoRotSpeed; }, 16);
+
+    draw();
+  }
+
+  function buildVisionGlobe(world) {
+    const canvas = document.getElementById('visionGlobeCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const countries = topojson.feature(world, world.objects.countries);
+    const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+    const southSudan = countries.features.find(feature => +feature.id === 728);
+
+    const cityPoints = [
+      { name: 'Juba', lat: 4.85, lon: 31.58, main: true },
+      { name: 'Wau', lat: 7.70, lon: 27.99 },
+      { name: 'Malakal', lat: 9.53, lon: 31.66 },
+      { name: 'Rumbek', lat: 6.81, lon: 29.68 },
+      { name: 'Bor', lat: 6.21, lon: 31.56 },
+      { name: 'Bentiu', lat: 9.23, lon: 29.80 },
+      { name: 'Aweil', lat: 8.77, lon: 27.40 },
+      { name: 'Yambio', lat: 4.57, lon: 28.40 },
+      { name: 'Torit', lat: 4.41, lon: 32.57 },
+      { name: 'Kuajok', lat: 8.30, lon: 27.99 },
+      { name: 'Renk', lat: 11.74, lon: 32.80 },
+    ];
+
+    let W = 0;
+    let H = 0;
+    const rotX = -7;
+    const rotY = 31.5;
+
+    function resize() {
+      W = canvas.parentNode.offsetWidth || 800;
+      H = canvas.parentNode.offsetHeight || W;
+      canvas.width = W;
+      canvas.height = H;
+    }
+
+    function makeProjection() {
+      return d3.geoOrthographic()
+        .scale(Math.min(W, H) * 3.35)
+        .translate([W * 0.57, H * 1.36])
+        .rotate([-rotY, -rotX, 0])
+        .clipAngle(90);
+    }
+
+    function isVisible(lon, lat) {
+      const toRad = d => d * Math.PI / 180;
+      const camLon = rotY;
+      const camLat = -rotX;
+      const dLon = toRad(lon - camLon);
+      const lat1 = toRad(lat);
+      const lat2 = toRad(camLat);
+      return Math.sin(lat1) * Math.sin(lat2) + Math.cos(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    }
+
+    function drawVision() {
+      ctx.clearRect(0, 0, W, H);
+
+      const proj = makeProjection();
+      const path = d3.geoPath(proj, ctx);
+      const globeRadius = Math.min(W, H) * 3.35;
+
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      const oceanGrad = ctx.createRadialGradient(W * 0.49, H * 1.02, 0, W * 0.57, H * 1.36, globeRadius);
+      oceanGrad.addColorStop(0, 'rgba(10,40,78,1)');
+      oceanGrad.addColorStop(0.55, 'rgba(4,20,42,1)');
+      oceanGrad.addColorStop(1, 'rgba(1,10,24,1)');
+      ctx.fillStyle = oceanGrad;
+      ctx.fill();
+
+      const graticule = d3.geoGraticule().step([10, 10])();
+      ctx.beginPath();
+      path(graticule);
+      ctx.strokeStyle = 'rgba(110,230,255,0.12)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      countries.features.forEach(feature => {
+        let fillColor = 'rgba(10, 76, 112, 0.45)';
+        if (+feature.id === 728) fillColor = 'rgba(0,229,204,0.88)';
+        else if ([404,800,706,231,729,834].includes(+feature.id)) fillColor = 'rgba(0,160,190,0.42)';
+        ctx.beginPath();
+        path(feature);
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+      });
+
+      ctx.beginPath();
+      path(borders);
+      ctx.strokeStyle = 'rgba(195,245,255,0.20)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      if (southSudan) {
+        ctx.save();
+        ctx.beginPath();
+        path(southSudan);
+        ctx.strokeStyle = 'rgba(235,250,255,0.96)';
+        ctx.lineWidth = 2.2;
+        ctx.shadowColor = 'rgba(220,245,255,0.95)';
+        ctx.shadowBlur = 16;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const juba = cityPoints[0];
+      cityPoints.forEach(city => {
+        if (city === juba) return;
+        if (isVisible(city.lon, city.lat) < 0.18) return;
+        const from = proj([juba.lon, juba.lat]);
+        const to = proj([city.lon, city.lat]);
+        if (!from || !to) return;
+        const mx = (from[0] + to[0]) / 2 - (to[1] - from[1]) * 0.12;
+        const my = (from[1] + to[1]) / 2 + (to[0] - from[0]) * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(from[0], from[1]);
+        ctx.quadraticCurveTo(mx, my, to[0], to[1]);
+        ctx.strokeStyle = city.main ? 'rgba(245,252,255,0.68)' : 'rgba(186,232,255,0.52)';
+        ctx.lineWidth = city.main ? 1.8 : 1.4;
+        ctx.setLineDash([5, 7]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const spark = 0.5 + 0.5 * Math.sin((Date.now() * 0.0016) + city.lon);
+        const px = from[0] * (1 - spark) * (1 - spark) + 2 * (1 - spark) * spark * mx + spark * spark * to[0];
+        const py = from[1] * (1 - spark) * (1 - spark) + 2 * (1 - spark) * spark * my + spark * spark * to[1];
+        ctx.beginPath();
+        ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245,252,255,0.96)';
+        ctx.shadowColor = 'rgba(186,232,255,0.95)';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      cityPoints.forEach(city => {
+        const visibility = isVisible(city.lon, city.lat);
+        if (visibility < 0.14) return;
+        const pt = proj([city.lon, city.lat]);
+        if (!pt) return;
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (visibility - 0.14) / 0.4);
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], city.main ? 6 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = city.main ? '#f5fcff' : '#b6ecff';
+        ctx.shadowColor = city.main ? '#f5fcff' : '#b6ecff';
+        ctx.shadowBlur = city.main ? 18 : 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (city.main) {
+          ctx.beginPath();
+          ctx.arc(pt[0], pt[1], 15, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(245,252,255,0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        ctx.font = city.main ? 'bold 12px Syne, sans-serif' : '10px DM Sans, sans-serif';
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(city.name, pt[0] + 10, pt[1] - 10);
+        ctx.restore();
+      });
+
+      const jubaPt = proj([juba.lon, juba.lat]);
+      if (jubaPt) {
+        ctx.beginPath();
+        ctx.arc(jubaPt[0], jubaPt[1], 32, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0,229,204,0.14)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      path({ type: 'Sphere' });
+      ctx.strokeStyle = 'rgba(0,229,204,0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    let visionFrame = 0;
+    function animateVision() {
+      drawVision();
+      visionFrame = requestAnimationFrame(animateVision);
+    }
+
+    resize();
+    animateVision();
+    window.addEventListener('resize', () => {
+      resize();
+      drawVision();
+    });
+  }
+})();
+
+/* ── SOUTH SUDAN MAP ANIMATION ─────────────────────────── */
+(function() {
+  const canvas = document.getElementById('ssMapCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  // City anchors cluster around the South Sudan region on the close-up globe.
+  const cities = [
+    { name: 'Juba',    x: 1170, y: 1090, main: true  },
+    { name: 'Wau',     x: 930,  y: 980,  main: false },
+    { name: 'Malakal', x: 1215, y: 820,  main: false },
+    { name: 'Rumbek',  x: 1055, y: 1035, main: false },
+    { name: 'Bor',     x: 1178, y: 990,  main: false },
+    { name: 'Bentiu',  x: 1050, y: 860,  main: false },
+    { name: 'Aweil',   x: 870,  y: 900,  main: false },
+    { name: 'Yambio',  x: 930,  y: 1165, main: false },
+    { name: 'Torit',   x: 1278, y: 1125, main: false },
+    { name: 'Kuajok',  x: 965,  y: 935,  main: false },
+    { name: 'Renk',    x: 1255, y: 665,  main: false },
+  ];
+
+  const connections = [
+    [0,4],[0,3],[0,7],[0,8],[0,1],[0,2],
+    [1,6],[1,9],[1,3],
+    [2,10],[2,5],[2,4],
+    [3,4],[3,5],[5,9],[6,9],
+  ];
+
+  const particles = [];
+  connections.forEach(([from, to], i) => {
+    for (let k = 0; k < 2; k++) {
+      particles.push({
+        from, to,
+        t: ((i / connections.length) + k * 0.5) % 1,
+        speed: 0.003 + Math.random() * 0.0025,
+      });
+    }
+  });
+
+  function quadMid(ax, ay, bx, by) {
+    const dx = bx-ax, dy = by-ay, len = Math.sqrt(dx*dx+dy*dy);
+    const lift = Math.min(len * 0.22, 90);
+    return [(ax+bx)/2 - (dy/len)*lift, (ay+by)/2 + (dx/len)*lift];
+  }
+  function quadPt(ax, ay, cx, cy, bx, by, t) {
+    return [(1-t)**2*ax+2*(1-t)*t*cx+t**2*bx, (1-t)**2*ay+2*(1-t)*t*cy+t**2*by];
+  }
+
+  let tick = 0;
+  function draw() {
+    tick += 0.015;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Arc lines
+    connections.forEach(([from, to], i) => {
+      const a = cities[from], b = cities[to];
+      const [cx2, cy2] = quadMid(a.x, a.y, b.x, b.y);
+      const alpha = 0.07 + 0.12 * (0.5 + 0.5 * Math.sin(tick * 1.1 + i * 0.55));
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(cx2, cy2, b.x, b.y);
+      ctx.strokeStyle = `rgba(0,180,255,${alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 9]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Particles
+    particles.forEach(p => {
+      p.t += p.speed;
+      if (p.t >= 1) p.t = 0;
+      const a = cities[p.from], b = cities[p.to];
+      const [cx2, cy2] = quadMid(a.x, a.y, b.x, b.y);
+      const [px2, py2] = quadPt(a.x, a.y, cx2, cy2, b.x, b.y, p.t);
+      const fade = Math.sin(Math.PI * p.t);
+      ctx.beginPath();
+      ctx.arc(px2, py2, 3 + fade * 4, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,229,204,${fade * 0.88})`;
+      ctx.shadowBlur = 16; ctx.shadowColor = '#00e5cc';
+      ctx.fill(); ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.arc(px2, py2, (3 + fade * 4) * 2.2, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(0,229,204,${fade * 0.09})`;
+      ctx.fill();
+    });
+
+    // Juba pulse rings
+    const j = cities[0];
+    const pulse = 0.5 + 0.5 * Math.sin(tick * 2.5);
+    [40, 65, 90].forEach((r, i) => {
+      ctx.beginPath();
+      ctx.arc(j.x, j.y, r + pulse * (12 + i*5), 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(0,229,204,${(0.22 - i*0.06) * (1-pulse)})`;
+      ctx.lineWidth = 1.5 - i*0.4;
+      ctx.stroke();
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── CTA PARTICLES ─────────────────────── */
+(function() {
+  const canvas = document.getElementById('ctaCanvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const pts = Array.from({length:40}, ()=>({
+    x:Math.random(), y:Math.random(),
+    vy:-0.0005-Math.random()*0.001,
+    opacity: Math.random()*0.3+0.05,
+    r: Math.random()*2+0.5,
+  }));
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(p => {
+      p.y += p.vy;
+      if(p.y < -0.02) p.y=1.02;
+      ctx.beginPath();
+      ctx.arc(p.x*canvas.width,p.y*canvas.height,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,229,204,${p.opacity})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SCROLL REVEAL ─────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const delays = { '0':'0s','100':'0.1s','200':'0.2s','300':'0.3s' };
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const d = e.target.dataset.delay || '0';
+      e.target.style.transitionDelay = delays[d]||'0s';
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => obs.observe(el));
+
+/* ── PARALLAX ─────────────────────────── */
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const hero = document.getElementById('hero');
+  if(hero) {
+    const grid = hero.querySelector('.hero-grid');
+    if(grid) grid.style.transform=`translateY(${y*0.3}px)`;
+  }
+});
+</script>
+</body>
+</html>
+
+
